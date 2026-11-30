@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import {
-  defaultCollectionBannerLook, templateMediaDecorativeKeys, templateMediaPhoneOptionalKeys, templateMediaResponsiveKeys,
+  defaultCollectionBannerLook, templateMediaDecorativeKeys, templateMediaOptionalAltKeys, templateMediaPhoneOptionalKeys, templateMediaResponsiveKeys,
   type CollectionBannerDisplay, type TemplateMedia, type TemplateMediaItem, type TemplateMediaKey,
 } from "@shopmaple/contracts";
 import { resolveTemplateMedia, templateMediaSlots } from "@/lib/template-media-defaults";
@@ -65,6 +65,8 @@ export function ArtworkSlots({ value, onChange, session, onExpired, keys, group,
   const slot = templateMediaSlots.find(item => item.key === selected)!;
   const artwork = resolveTemplateMedia(selected, value);
   const responsive = templateMediaResponsiveKeys.some(key => key === selected), decorative = templateMediaDecorativeKeys.some(key => key === selected);
+  // A category page's banner: its description is optional (owner, 30 Nov 2026), as its picture often has its own words.
+  const optionalBanner = !decorative && templateMediaOptionalAltKeys.some(key => key === selected);
   // A collection page's banner (owner, 20 Nov 2026): a wide picture, an optional square one for phones, and how it shows.
   const banner = templateMediaPhoneOptionalKeys.some(key => key === selected);
   const overridden = value?.some(item => item.key === selected) ?? false;
@@ -133,7 +135,9 @@ export function ArtworkSlots({ value, onChange, session, onExpired, keys, group,
         <div className="grid gap-2 border-t border-line-soft pt-5">
           <Field label="Image description" value={artwork.alt} maxLength={200} onChange={alt => update({ alt })} />
           <Prose className="text-xs">{banner
-            ? "For a whole banner, write the banner's words here for visitors using a screen reader. A photo behind the page's words may stay blank."
+            ? "Optional. For a whole banner, you may write the banner's words here for visitors using a screen reader; a picture with its own words, or a photo behind the page's words, may stay blank."
+            : optionalBanner
+            ? "Optional. Leave it empty when the banner's picture has its own words: screen readers then hear the page's name. Otherwise describe what it shows."
             : decorative
             ? "Leave the description blank if this artwork is decorative. Otherwise describe what it communicates."
             : "Describe what the image communicates for visitors using a screen reader. A description is required."}</Prose>

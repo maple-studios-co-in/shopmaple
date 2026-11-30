@@ -30,7 +30,7 @@ test("merchandising rejects duplicate identities, invalid slugs, oversized array
     ...["", " ", "Capital", "-leading", "trailing-", "two--hyphens", "path/segment", "x".repeat(81)].map(key => ({ ...tile(), key })),
     ...["", "../private", "bad?query=1", "x".repeat(201)].map(collectionHandle => ({ ...tile(), collectionHandle })),
     ...["", "   ", "x".repeat(121), "bad\u0000text", "bad\ttext", "bad\ntext", "bad\u007ftext"].map(title => ({ ...tile(), title })),
-    ...["", "  ", "x".repeat(201), "bad\u000btext"].map(alt => ({ ...tile(), alt })),
+    ...["x".repeat(201), "bad\u000btext"].map(alt => ({ ...tile(), alt })),
     ...["https://evil.invalid/image.webp", "javascript:alert(1)", "/media/../private", "https://cdn.shopify.com.evil.invalid/s/files/x", "https://user:pass@cdn.shopify.com/s/files/x"].map(image => ({ ...tile(), image })),
     { ...tile(), enabled: "true" }, { ...tile(), href: "/checkout" },
   ];
@@ -47,6 +47,10 @@ test("merchandising rejects duplicate identities, invalid slugs, oversized array
     ]),
   ];
   for (const homeMerchandising of invalid) assert.equal(storefrontContentSchema.safeParse({ ...defaultStorefrontContent, homeMerchandising }).success, false);
+  // A tile's picture description is optional (owner, 30 Nov 2026: a banner's picture often carries its own words); a tile
+  // without one is named by its title (components/home-page.tsx).
+  for (const rail of ["categories", "offers"]) for (const alt of ["", "  "])
+    assert.equal(storefrontContentSchema.safeParse({ ...defaultStorefrontContent, homeMerchandising: { ...value, [rail]: [{ ...tile(), alt }] } }).success, true, `${rail}: ${JSON.stringify(alt)}`);
 });
 
 test("merchandising keeps the complete document within the 1 MiB content bound", () => {

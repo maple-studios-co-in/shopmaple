@@ -386,7 +386,7 @@ test("campaign, Instagram and page forms preserve typed edits and escape their l
     await click("Add page banner");
     await fill("Desktop image", "/media/craft.webp");
     await fill("Mobile image", "/media/craft-mobile.webp");
-    await fill("Banner alt text", "Our furniture workshop");
+    await fill("Banner picture description", "Our furniture workshop");
     await fill("Banner link", "/collections/all");
     await fill("Banner button label", "Explore furniture");
     const preview = container.querySelector('[aria-label="Page preview"]')!;

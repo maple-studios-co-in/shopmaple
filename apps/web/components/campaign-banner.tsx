@@ -96,18 +96,22 @@ export async function CampaignBanner({
   // picture is the whole banner, uncropped at its own proportions, the phone banner on phones, and one link to the
   // campaign. Its words are the picture's own, so the strip writes none over or beside it; the button's words stay for
   // screen readers. Every other banner, and the strip's photo design, is drawn below as before.
+  // The campaign's own words, which name its banner wherever the picture has no description of its own (the description is
+  // optional, owner 30 Nov 2026: a banner's picture often carries its own words).
+  const headline = data.headline.filter((line) => line.trim());
+  const campaignWords = data.label.trim() || headline.join(" ") || data.supporting?.trim() || "";
   if (layout === "strip" && data.artwork && campaignArtworkDisplay(data.artwork) === "banner") {
     const art = data.artwork;
     const whole = (
       <section className="campaign-banner" data-campaign={campaign} data-campaign-layout="strip" data-campaign-whole=""
-        aria-label={data.label || data.headline.join(" ")}>
+        aria-label={campaignWords || art.alt.trim() || data.cta.trim() || "Campaign"}>
         <Link className="campaign-scene campaign-whole-link" href={data.href} data-picture-target={`campaign:${campaign}`}>
           <picture className="campaign-whole-picture">
             <source media="(max-width: 749px)" srcSet={art.mobileImage} />
             {/* Not the image optimizer: the banner keeps its own proportions, whatever size staff upload, and library
                 uploads are already web-sized WebP. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={art.desktopImage} alt={art.alt} decoding="async" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} />
+            <img src={art.desktopImage} alt={art.alt.trim() || campaignWords} decoding="async" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} />
           </picture>
           <span className="sr-only">{data.cta}</span>
         </Link>
@@ -119,12 +123,14 @@ export async function CampaignBanner({
   // each part is drawn only when it is on and has words, so a cleared button leaves nothing behind; the shade sits
   // behind words only; without a button the banner itself is the link to the campaign's destination.
   const look = bannerLookOf("look" in data ? data.look : undefined);
-  const headline = data.headline.filter((line) => line.trim());
   const offer = data.offer.filter((line) => line.trim());
   const words = look.words && Boolean(data.label.trim() || headline.length || data.supporting?.trim() || offer.length || data.eligibility.trim());
   const button = look.button && data.cta.trim().length > 0;
   const shade = words && look.shade !== "none";
-  const name = data.label.trim() || headline.join(" ") || data.artwork?.alt || data.cta.trim() || "Campaign";
+  const name = data.label.trim() || headline.join(" ") || data.artwork?.alt.trim() || data.cta.trim() || "Campaign";
+  // A picture without a description is decoration while the banner's words show; with the words hidden it carries the
+  // campaign's message, so the campaign's words describe it.
+  const pictureAlt = data.artwork ? data.artwork.alt.trim() || (words ? "" : name) : "";
   const sceneChildren = (
     <>
         {data.artwork ? (
@@ -132,7 +138,7 @@ export async function CampaignBanner({
             <div className="campaign-art-desktop" data-artwork="desktop">
               <Image
                 src={data.artwork.desktopImage}
-                alt={data.artwork.alt}
+                alt={pictureAlt}
                 fill
                 sizes="100vw"
                 style={{ objectFit: "cover" }}
@@ -141,7 +147,7 @@ export async function CampaignBanner({
             <div className="campaign-art-mobile" data-artwork="mobile">
               <Image
                 src={data.artwork.mobileImage}
-                alt={data.artwork.alt}
+                alt={pictureAlt}
                 fill
                 sizes="100vw"
                 style={{ objectFit: "cover" }}

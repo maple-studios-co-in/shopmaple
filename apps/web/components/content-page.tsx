@@ -21,7 +21,9 @@ export function ContentPage({ page }: { page: Page }) {
             />
             <Image
               src={page.banner.desktopImage}
-              alt={page.banner.alt}
+              // The description is optional (owner, 30 Nov 2026): without it the button's words name the banner, or the
+              // page's title when it has no button, so the link always has a name.
+              alt={page.banner.alt.trim() || (page.banner.label.trim() ? "" : page.title)}
               width={1600}
               height={700}
               sizes="100vw"

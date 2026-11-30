@@ -66,6 +66,7 @@ test("nimbus slides accept up to five extra collections with exactly four featur
   assert.equal(ok(withNimbus([{ ...nimbusSlide, href: "/collections/Terra Sofa" }])), false);
   assert.equal(ok(withNimbus([{ ...nimbusSlide, image: "https://example.com/a.jpg" }])), false);
   assert.equal(ok(withNimbus([{ ...nimbusSlide, mobileImage: "javascript:alert(1)" }])), false);
-  assert.equal(ok(withNimbus([{ ...nimbusSlide, alt: "" }])), false);
+  assert.equal(ok(withNimbus([{ ...nimbusSlide, alt: "" }])), true, "the picture's description is optional (owner, 30 Nov 2026): the slide's words speak for it");
+  assert.equal(ok(withNimbus([{ ...nimbusSlide, alt: "Terra\u0000sofa" }])), false, "but never control characters");
   assert.equal(ok(withNimbus([{ ...nimbusSlide, extra: 1 }])), false);
 });

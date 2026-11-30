@@ -89,7 +89,7 @@ export function HomeMerchandisingFields({ value, onChange, session, onExpired, o
         {group.label} tiles<Count value={current[group.key].length} />
       </SectionHeading>
       {group.key === "offers" && <Prose className="text-xs">
-        Offer artwork contains its visible marketing copy. The title identifies the tile here; the image description provides accessible text.
+        Offer artwork contains its visible marketing copy. The title identifies the tile here and names it for screen readers; the image description is optional, for anything the title does not say.
       </Prose>}
       {current[group.key].length === 0 && <EmptyState title="No tiles yet">Add a tile below, or use Homepage section visibility to hide this section.</EmptyState>}
       <EditableList name={`${group.label} tile`} items={current[group.key]} identity={tile => tile.key} create={() => newTile(group.key)} max={limit}

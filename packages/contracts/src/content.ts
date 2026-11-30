@@ -12,7 +12,7 @@ import { nimbusPageContentSchema } from "./nimbus-content";
 import { collectionLandingContentSchema } from "./collection-landing";
 import { templateFilmsSchema } from "./template-films";
 import { siteWordsSchema } from "./site-words";
-import { collectionHeroKeys, pictureSlotDecorativeKeys, pictureSlotKeys, pictureSlotResponsiveKeys } from "./picture-slots";
+import { collectionHeroKeys, landingBannerKeys, pictureSlotDecorativeKeys, pictureSlotKeys, pictureSlotResponsiveKeys } from "./picture-slots";
 import { bannerLookSchema, collectionBannerLookSchema } from "./banner-look";
 export const homeSectionKeys = [
   "hero",
@@ -124,6 +124,12 @@ export const templateMediaDecorativeKeys = [
   "home-city-artwork-5", "home-city-artwork-6", "home-city-artwork-7", "home-city-artwork-8",
   ...pictureSlotDecorativeKeys,
 ] as const;
+/**
+ * Placements whose picture may go without a description: the decorative ones, and the category pages' banners, whose
+ * picture often carries its own words (owner, 30 Nov 2026: "until and unless the description is written the person is not
+ * able to upload the banner"). Where such a banner needs a name, the page gives it one.
+ */
+export const templateMediaOptionalAltKeys = [...templateMediaDecorativeKeys, ...landingBannerKeys] as const;
 export const homeCityKeys = [
   "delhi", "kolkata", "hyderabad", "varanasi", "mumbai", "jaipur", "bengaluru", "chennai", "gujarat",
   "artwork-1", "artwork-2", "artwork-3", "artwork-4", "artwork-5", "artwork-6", "artwork-7", "artwork-8", "agra",
@@ -170,7 +176,7 @@ export const templateMediaItemSchema = z.object({
     ctx.addIssue({ code: "custom", path: ["display"], message: "Only a collection page's banner says how it shows its picture" });
   if (!phoneOptional && value.look !== undefined)
     ctx.addIssue({ code: "custom", path: ["look"], message: "Only a collection page's banner has words over its picture" });
-  if (!value.alt.trim() && !(templateMediaDecorativeKeys as readonly string[]).includes(value.key))
+  if (!value.alt.trim() && !(templateMediaOptionalAltKeys as readonly string[]).includes(value.key))
     ctx.addIssue({ code: "custom", path: ["alt"], message: "Describe this artwork" });
 });
 export const templateMediaSchema = z.array(templateMediaItemSchema).max(templateMediaKeys.length).refine(
@@ -188,7 +194,11 @@ export const homeCollectionTileSchema = z.object({
   title: merchandisingText(120),
   collectionHandle: merchandisingSlug(200),
   image: contentImageSchema,
-  alt: merchandisingText(200),
+  /**
+   * What the picture shows. Optional (owner, 30 Nov 2026, for every banner): an offer's artwork carries its own words, and a
+   * tile without a description is named by its title (components/home-page.tsx).
+   */
+  alt: z.string().max(200).refine(value => !/[\u0000-\u001f\u007f]/.test(value), "Use text without control characters"),
   enabled: z.boolean(),
 }).strict();
 const productRailSchema = z.array(merchandisingSlug(200)).max(12).refine(
@@ -271,7 +281,11 @@ export const campaignContentSchema = z
       .object({
         desktopImage: contentImageSchema,
         mobileImage: contentImageSchema,
-        alt: text(200).min(1),
+        /**
+         * What the picture shows, for screen readers. Optional (owner, 30 Nov 2026): a banner's picture often has its own
+         * words, and the banner's words then speak for it (components/campaign-banner.tsx).
+         */
+        alt: text(200),
         /**
          * The homepage announcement strip only (owner, 19 Nov 2026): "banner", the picture is a finished banner with its own
          * words and button, shown whole; "photo", a photo for the strip's left side beside the campaign's words. Absent, a
@@ -321,7 +335,8 @@ export const contentPageSchema = z
       .object({
         desktopImage: contentImageSchema,
         mobileImage: contentImageSchema,
-        alt: text(200).min(1),
+        /** Optional, as for every banner (owner, 30 Nov 2026); without it the button's words or the page's title name the banner. */
+        alt: text(200),
         href: contentLinkSchema,
         /** The button's words; empty, the banner has no button and links as a whole (owner, 25 Nov 2026). */
         label: text(80),

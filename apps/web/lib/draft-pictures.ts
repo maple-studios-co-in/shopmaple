@@ -1,6 +1,6 @@
 import {
   authoredArticleSchema, authoredBlockSchema, contentFilmSchema, contentImageSchema, contentPageSchema, heroSlideButtonSchema, heroSlideSchema, homeCollectionTileSchema,
-  instagramPostSchema, nimbusSlideSchema, templateMediaDecorativeKeys, templateMediaItemSchema, templateMediaResponsiveKeys,
+  instagramPostSchema, nimbusSlideSchema, templateMediaItemSchema, templateMediaOptionalAltKeys, templateMediaResponsiveKeys,
   type AuthoredArticle, type AuthoredBlock, type CampaignContent, type ContentPage, type HomeCollectionTile, type HomeDetails,
   type StorefrontContent, type TemplateMediaItem, type TemplateMediaKey,
 } from "@shopmaple/contracts";
@@ -22,7 +22,9 @@ import { templateMediaPhoneOptionalKeys } from "@shopmaple/contracts";
  * both, and an empty description takes the words around the picture (stand-ins). What cannot be shown yet (a replacement
  * with no picture, an address that is not a library picture, a new item still missing words) is left out of that copy,
  * and the original shows. Both are named in the preview pane. The form keeps exactly what staff entered, and an explicit
- * save or publish still checks every rule (both sizes, a written description), so stand-ins never go live unseen.
+ * save or publish still checks every rule (both sizes, a written description where one is needed), so stand-ins never go
+ * live unseen. A banner's picture needs no description (owner, 30 Nov 2026: "until and unless the description is written
+ * the person is not able to upload the banner"): campaign, page, category-page and Nimbus banners show as they are.
  */
 
 type HeroSlide = NonNullable<HomeDetails["hero"]["slides"]>[number];
@@ -50,7 +52,8 @@ export const campaignPictureWords = (campaign: CampaignContent) =>
 const slotOf = (key: TemplateMediaKey) => templateMediaSlots.find((slot) => slot.key === key);
 const placementName = (key: TemplateMediaKey) => `Artwork “${slotOf(key)?.label ?? key}”`;
 const responsiveKey = (key: TemplateMediaKey) => (templateMediaResponsiveKeys as readonly string[]).includes(key);
-const decorativeKey = (key: TemplateMediaKey) => (templateMediaDecorativeKeys as readonly string[]).includes(key);
+/** A placement whose picture may go without a description: a decorative one, or a banner (owner, 30 Nov 2026). */
+const optionalAltKey = (key: TemplateMediaKey) => (templateMediaOptionalAltKeys as readonly string[]).includes(key);
 /** A collection page's banner: its phone picture is optional (owner, 20 Nov 2026). */
 const phoneOptionalKey = (key: TemplateMediaKey) => (templateMediaPhoneOptionalKeys as readonly string[]).includes(key);
 
@@ -132,10 +135,10 @@ function previewCampaign(campaign: CampaignContent, notes: Notes): CampaignConte
   const name = `Campaign “${campaignName(campaign.key)}” banner`;
   const pair = pairFor(art.desktopImage, art.mobileImage, name, notes);
   if (!pair) return { ...campaign, artwork: null };
-  const alt = described(art.alt, () => campaignPictureWords(campaign), name, notes);
-  if (pair[0] === art.desktopImage && pair[1] === art.mobileImage && alt === art.alt) return campaign;
-  // The rest of the artwork (how the announcement shows it) is kept as staff set it.
-  return { ...campaign, artwork: { ...art, desktopImage: pair[0], mobileImage: pair[1], alt } };
+  // A banner's description is optional (owner, 30 Nov 2026): the picture shows as it is, described by the banner's words.
+  if (pair[0] === art.desktopImage && pair[1] === art.mobileImage) return campaign;
+  // The rest of the artwork (its description, how the announcement shows it) is kept as staff set it.
+  return { ...campaign, artwork: { ...art, desktopImage: pair[0], mobileImage: pair[1] } };
 }
 
 function previewMediaItem(item: TemplateMediaItem, notes: Notes): TemplateMediaItem | null {
@@ -151,7 +154,7 @@ function previewMediaItem(item: TemplateMediaItem, notes: Notes): TemplateMediaI
     const keepPhone = phoneOptionalKey(item.key) && isPicture(item.mobileImage);
     if (item.mobileImage !== undefined && !keepPhone) { const { mobileImage: _none, ...rest } = next; next = rest; }
   }
-  if (!decorativeKey(item.key) && isBlank(item.alt)) next = { ...next, alt: described(item.alt, () => wordsFrom(slotOf(item.key)?.alt, slotOf(item.key)?.label), name, notes) };
+  if (!optionalAltKey(item.key) && isBlank(item.alt)) next = { ...next, alt: described(item.alt, () => wordsFrom(slotOf(item.key)?.alt, slotOf(item.key)?.label), name, notes) };
   return next;
 }
 
@@ -186,11 +189,9 @@ export function previewReadyContent(content: StorefrontContent): PreviewReady {
       const banner = page.banner, bannerName = `${name} banner`;
       const pair = pairFor(banner.desktopImage, banner.mobileImage, bannerName, notes);
       if (!pair) item = { ...item, banner: null };
-      else {
-        const alt = described(banner.alt, () => wordsFrom(page.title, banner.label), bannerName, notes);
-        if (pair[0] !== banner.desktopImage || pair[1] !== banner.mobileImage || alt !== banner.alt)
-          item = { ...item, banner: { ...banner, desktopImage: pair[0], mobileImage: pair[1], alt } };
-      }
+      // Its description is optional, as for every banner (owner, 30 Nov 2026).
+      else if (pair[0] !== banner.desktopImage || pair[1] !== banner.mobileImage)
+        item = { ...item, banner: { ...banner, desktopImage: pair[0], mobileImage: pair[1] } };
     }
     if (item.blocks) {
       const blocks = previewBlocks(item.blocks, wordsFrom(item.title), name, notes);
@@ -223,9 +224,9 @@ export function previewReadyContent(content: StorefrontContent): PreviewReady {
     const merchandising = content.homeMerchandising;
     const tiles = (list: HomeCollectionTile[], group: string) => mapList(list, (tile, index) => {
       const name = `Merchandising, ${group} tile ${index + 1}`;
-      const item = isPicture(tile.image) && isBlank(tile.alt) ? { ...tile, alt: described(tile.alt, () => wordsFrom(tile.title), name, notes) } : tile;
-      if (!homeCollectionTileSchema.safeParse(item).success) { notes.leave(name); return null; }
-      return item;
+      // A tile's description is optional (owner, 30 Nov 2026): its title names it.
+      if (!homeCollectionTileSchema.safeParse(tile).success) { notes.leave(name); return null; }
+      return tile;
     });
     const categories = tiles(merchandising.categories, "category"), offers = tiles(merchandising.offers, "offer");
     if (categories !== merchandising.categories || offers !== merchandising.offers) set("homeMerchandising", { ...merchandising, categories, offers });
@@ -245,9 +246,9 @@ export function previewReadyContent(content: StorefrontContent): PreviewReady {
     if (nimbus.slides) {
       const slides = mapList(nimbus.slides, (slide: NimbusSlide, index) => {
         const name = `Nimbus collection ${index + 1}`;
-        const item = isPicture(slide.image) && isBlank(slide.alt) ? { ...slide, alt: described(slide.alt, () => wordsFrom(slide.heading, slide.tagline), name, notes) } : slide;
-        if (!nimbusSlideSchema.safeParse(item).success) { notes.leave(name); return null; }
-        return item;
+        // Its picture's description is optional (owner, 30 Nov 2026): the slide's heading and line speak for it.
+        if (!nimbusSlideSchema.safeParse(slide).success) { notes.leave(name); return null; }
+        return slide;
       });
       if (slides !== nimbus.slides) {
         if (slides.length) nimbus = { ...nimbus, slides };

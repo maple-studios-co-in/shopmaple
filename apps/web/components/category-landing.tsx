@@ -199,7 +199,10 @@ export async function CategoryLanding({ slug, content: supplied }: { slug: Categ
               ? (`${slug}-${section.key}` as const)
               : null;
           const slot = campaign ? null : landingSlot(`${slug}-${section.key}`);
-          const artwork = slot ? resolveArtwork(slot, media, photos, `${data.title} — ${hero ? "furniture for every occasion" : "find furniture for your space"}`) : null;
+          // A banner's picture may go without a description (owner, 30 Nov 2026: it often carries its own words); it is then
+          // named for the page, as before a picture was chosen.
+          const named = `${data.title} — ${hero ? "furniture for every occasion" : "find furniture for your space"}`;
+          const artwork = slot ? resolveArtwork(slot, media, photos, named) : null;
           if (!campaign && !artwork) return null;
           // The owner's sizes (9 Nov 2026): the hero runs edge to edge at 350px; every other banner is 200px tall,
           // inside the page's side margins with the product cards' rounded corners.
@@ -216,7 +219,7 @@ export async function CategoryLanding({ slug, content: supplied }: { slug: Categ
                     width={section.width!}
                     height={section.height!}
                     eager={hero}
-                    alt={artwork!.alt}
+                    alt={artwork!.alt.trim() || named}
                   />
                 )}
               </div>
