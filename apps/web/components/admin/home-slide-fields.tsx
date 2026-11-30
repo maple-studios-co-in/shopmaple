@@ -46,7 +46,7 @@ export function NimbusSlidesFields({ nimbus, onChange, session, onExpired }: { n
             {textField(`${name} image`, slide.image, 1000, image => change({ ...slide, image }))}
             {textField(`${name} mobile image`, slide.mobileImage ?? "", 1000, mobileImage => change(withoutEmpty({ ...slide, mobileImage }, ["mobileImage"])))}
             {textFields(slide, [["alt", `${name} image description`, 200]], change)}
-            <Hint>The link is a store page such as /collections/terra. The mobile image is optional and shows on phones.</Hint>
+            <Hint>The link is a store page such as /collections/terra. The mobile image is optional and shows on phones. The image description is optional too: the slide&apos;s heading and line speak for it.</Hint>
           </FieldGrid>
           {session && onExpired && <>
             <MediaPicker label={`${name} picture`} value={slide.image} session={session} onExpired={onExpired} onChange={image => change({ ...slide, image })} target={`nimbus-slide:${index}`} />

@@ -73,10 +73,18 @@ export const heroSlideSchema = z.object({
 /** The most slides the hero slider takes (owner, 19 Nov 2026: up to eight). */
 export const heroSlideLimit = 8;
 
-/** An extra Nimbus-style collection slide after the base card, which the fields beside `slides` still drive. */
+/** Words that may be left empty, without control characters. */
+const optionalText = (max: number) => z.string().max(max).refine(
+  value => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value),
+  "Use text without control characters",
+);
+/**
+ * An extra Nimbus-style collection slide after the base card, which the fields beside `slides` still drive. Its picture's
+ * description is optional (owner, 30 Nov 2026, for every banner): the slide's heading and line speak for it.
+ */
 export const nimbusSlideSchema = z.object({
   heading: text(160), tagline: text(300), features: z.array(text(160)).length(4), cta: text(80),
-  href: link, image, mobileImage: image.optional(), alt: text(200),
+  href: link, image, mobileImage: image.optional(), alt: optionalText(200),
 }).strict();
 const side = z.object({ handle: catalogueHandleSchema, label: text(80) }).strict();
 

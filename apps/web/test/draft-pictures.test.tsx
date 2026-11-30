@@ -40,12 +40,15 @@ test("a banner clicked in the preview holds nothing back, and its first chosen p
 
   const desktop = withArtwork(replacing, "sofas-hero", { desktopImage: upload("a"), mobileImage: "", alt: "" });
   const shown = previewReadyContent(desktop);
-  assert.deepEqual(campaign(shown.content, "sofas-hero").artwork, { desktopImage: upload("a"), mobileImage: upload("a"), alt: "Settle in for the celebrations." },
-    "the chosen picture shows at both sizes, described by the banner's own words");
+  // A banner needs no description (owner, 30 Nov 2026: its picture often has its own words), so none is made up for it.
+  assert.deepEqual(campaign(shown.content, "sofas-hero").artwork, { desktopImage: upload("a"), mobileImage: upload("a"), alt: "" },
+    "the chosen picture shows at both sizes, with no description needed");
   assert.ok(valid(shown.content));
-  assert.deepEqual(shown.standIns, ["Campaign “Sofas hero” banner: phone picture", "Campaign “Sofas hero” banner: description"]);
+  assert.deepEqual(shown.standIns, ["Campaign “Sofas hero” banner: phone picture"]);
   assert.deepEqual(campaign(desktop, "sofas-hero").artwork, { desktopImage: upload("a"), mobileImage: "", alt: "" }, "the form itself is left as staff set it");
-  assert.equal(valid(desktop), false, "so an explicit save still asks for the phone picture and a description");
+  assert.equal(valid(desktop), false, "so an explicit save still asks for the phone picture");
+  assert.equal(valid(withArtwork(replacing, "sofas-hero", { desktopImage: upload("a"), mobileImage: upload("b"), alt: "" })), true,
+    "and a banner with both pictures saves without a description");
 
   const finished = withArtwork(replacing, "sofas-hero", { desktopImage: upload("a"), mobileImage: upload("b"), alt: "A cream sofa by the window" });
   const done = previewReadyContent(finished);
@@ -96,9 +99,9 @@ test("an unfinished post, slide, tile or page is left out of the preview and nam
   const ready = previewReadyContent(content);
   assert.ok(valid(ready.content), "the rest of the draft is saved for the preview");
   assert.deepEqual(ready.leftOut, ["Page “1”", `Instagram post ${content.instagramPosts.length}`, "Merchandising, category tile 2", "Homepage hero slide 1 button"]);
-  assert.deepEqual(ready.standIns, ["Merchandising, category tile 1: description"]);
+  assert.deepEqual(ready.standIns, [], "a tile needs no description (owner, 30 Nov 2026): its title names it");
   assert.equal(ready.content.instagramPosts.length, base.instagramPosts.length);
-  assert.equal(ready.content.homeMerchandising!.categories[0]!.alt, "Chairs", "a finished tile is described by its title meanwhile");
+  assert.equal(ready.content.homeMerchandising!.categories[0]!.alt, "", "a finished tile goes as it is");
   assert.deepEqual(ready.content.homeDetails!.hero.slides, [{ kind: "image", button: null }],
     "a slide still being written shows Maple's photo for its place, without its unfinished button (owner, 19 Nov 2026)");
   const issue = storefrontContentSchema.safeParse(content).error?.issues[0];
@@ -139,9 +142,14 @@ test("a page banner whose link is still being typed is left out before its page 
 
 test("a failed check names the screen, the item and the field in words staff know", () => {
   const content = fresh();
-  const undescribed = withArtwork(content, "sofas-hero", { desktopImage: upload("a"), mobileImage: upload("a"), alt: "" });
+  // A banner may go without a description (owner, 30 Nov 2026); a photo that is not a banner still needs one.
+  assert.ok(storefrontContentSchema.safeParse(withArtwork(content, "sofas-hero", { desktopImage: upload("a"), mobileImage: upload("a"), alt: "" })).success);
+  const undescribed = { ...content, instagramPosts: [{ ...content.instagramPosts[0]!, alt: "" }, ...content.instagramPosts.slice(1)] };
   assert.equal(describeContentIssue(storefrontContentSchema.safeParse(undescribed).error?.issues[0], undescribed),
-    "Check Campaign “Sofas hero”, artwork picture description: it is empty.");
+    "Check Instagram post 1, picture description: it is empty.");
+  const photo = { ...content, templateMedia: [{ key: "menu-living-feature" as const, image: upload("b"), alt: "" }] };
+  assert.equal(describeContentIssue(storefrontContentSchema.safeParse(photo).error?.issues[0], photo),
+    "Check Artwork “Living menu photo”, picture description: Describe this artwork.");
   const untitled = { ...content, pages: [{ slug: "about", title: "", description: "", body: "", banner: null }] };
   assert.equal(describeContentIssue(storefrontContentSchema.safeParse(untitled).error?.issues[0], untitled), "Check Page “about”, title: it is empty.");
   const outside = { ...content, instagramPosts: [{ ...content.instagramPosts[0]!, src: "https://example.com/a.jpg" }, ...content.instagramPosts.slice(1)] };

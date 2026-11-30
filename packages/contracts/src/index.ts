@@ -25,6 +25,7 @@ export {
   templateMediaKeys,
   templateMediaResponsiveKeys,
   templateMediaDecorativeKeys,
+  templateMediaOptionalAltKeys,
   templateMediaPhoneOptionalKeys,
   collectionBannerDisplays,
   homeCityKeys,

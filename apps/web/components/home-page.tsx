@@ -60,7 +60,9 @@ function CollectionTiles({
           <div>
             <Image
               src={item.image}
-              alt={item.alt}
+              // The description is optional (owner, 30 Nov 2026): a category tile shows its title, and an offer tile, which
+              // shows only its artwork, is named by its title instead.
+              alt={item.alt.trim() || (categories ? "" : item.title)}
               fill
               sizes={className.includes("categories")
                 ? "(max-width:749px) calc((100vw - 52px) / 2), (min-width:1440px) 210px, calc((100vw - 180px) / 6)"

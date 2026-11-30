@@ -121,7 +121,8 @@ export function CampaignFields(props: Props & { only?: readonly string[]; embedd
               <FieldGrid>
                 <MediaPicker label="Campaign desktop artwork" value={campaign.artwork.desktopImage} onChange={(desktopImage) => artwork({ desktopImage })} {...media} target={`campaign:${campaign.key}`} />
                 <MediaPicker label="Campaign mobile artwork" value={campaign.artwork.mobileImage} onChange={(mobileImage) => artwork({ mobileImage })} {...media} target={`campaign:${campaign.key}:mobile`} />
-                <Field label="Campaign artwork alt text" value={campaign.artwork.alt} maxLength={200} onChange={(alt) => artwork({ alt })} />
+                <Field label="Campaign picture description" value={campaign.artwork.alt} maxLength={200} onChange={(alt) => artwork({ alt })}
+                  hint="Optional. Leave it empty when the picture has its own words: the banner's words then describe it to screen readers." />
                 {campaign.key === "landing-announcement" && <AnnouncementDisplay value={campaignArtworkDisplay(campaign.artwork)} onChange={(display) => artwork({ display })} />}
                 <div data-span="full">
                   <ActionButton icon={RotateCcw} onClick={() => update({ artwork: null })}>Restore original campaign artwork</ActionButton>
@@ -261,7 +262,8 @@ export function PageFields(props: Props) {
                 <MediaPicker label="Page desktop library image" value={page.banner.desktopImage} onChange={(desktopImage) => banner({ desktopImage })} {...media} target={`page-banner:${page.slug}`} />
                 <MediaPicker label="Page mobile library image" value={page.banner.mobileImage} onChange={(mobileImage) => banner({ mobileImage })} {...media} target={`page-banner:${page.slug}:mobile`} />
               </>}
-              <Field label="Banner alt text" value={page.banner.alt} maxLength={200} onChange={(alt) => banner({ alt })} />
+              <Field label="Banner picture description" value={page.banner.alt} maxLength={200} onChange={(alt) => banner({ alt })}
+                hint="Optional. Leave it empty when the banner has its own words: its button's words, or the page's title, then name it." />
               <Field label="Banner link" value={page.banner.href} maxLength={500} onChange={(href) => banner({ href })} />
               <Field label="Banner button label" value={page.banner.label} maxLength={80} onChange={(label) => banner({ label })}
                 hint="Optional. Leave empty for a banner that has its own button: the whole banner still opens the link." />

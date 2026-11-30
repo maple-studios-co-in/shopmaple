@@ -513,7 +513,7 @@ test("a campaign replacement still waiting for its picture holds back no other e
     assert.equal(saved.artwork, null, "the replacement with no picture yet keeps the original artwork");
     assert.equal(container.querySelector("[data-preview-blocked]"), null);
     assert.ok(container.querySelector('[data-picture-target="campaign:sofas-hero"]'), "the form keeps the replacement being chosen");
-    assert.equal(container.querySelector<HTMLInputElement>('input[aria-label="Campaign artwork alt text"]')?.value, "Settle in for the celebrations.",
+    assert.equal(container.querySelector<HTMLInputElement>('input[aria-label="Campaign picture description"]')?.value, "Settle in for the celebrations.",
       "the description starts from the campaign's own words (every campaign's label is empty)");
   } finally { await app.close(); }
 });
