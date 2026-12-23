@@ -46,11 +46,12 @@ const card = (key: string) => {
 const thumbnail = (key: string, scope: ParentNode = card(key)) => scope.querySelector<HTMLIFrameElement>("iframe[data-section-thumbnail-frame]");
 const order = () => [...container.querySelectorAll<HTMLElement>("[data-section-card]")].map((node) => node.dataset.sectionCard);
 
-/** A draft saved before the editorial and compare sections: neither is in its section list or details. */
+/** A draft saved before the editorial, compare and games sections: none is in its section list or details. */
 const publishedEarlier = (content: typeof defaultStorefrontContent) => {
-  content.homeSections = content.homeSections.filter((section) => section.key !== "editorial" && section.key !== "compare");
+  content.homeSections = content.homeSections.filter((section) => !["editorial", "compare", "games"].includes(section.key));
   delete content.homeDetails!.editorial;
   delete content.homeDetails!.compare;
+  delete (content.homeDetails as { games?: unknown }).games;
 };
 async function setup(edit?: (content: typeof defaultStorefrontContent) => void) {
   const initial = structuredClone(defaultStorefrontContent);
@@ -158,7 +159,7 @@ test("a hidden section comes back from the Add section picker, after the selecte
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
     assert.ok(dialog, "the picker opens");
     const choices = [...dialog.querySelectorAll<HTMLElement>("[data-section-choice]")].map((node) => node.dataset.sectionChoice);
-    assert.deepEqual(choices, ["testimonial", "values"], "only hidden sections are offered, in page order");
+    assert.deepEqual(choices, ["games", "testimonial", "values"], "only hidden sections are offered, in page order");
     const valuesChoice = dialog.querySelector('[data-section-choice="values"]')!;
     await until(() => thumbnail("values", valuesChoice)?.hasAttribute("src") === true, "the picker thumbnail");
     await click("Add Values", dialog);
@@ -175,13 +176,13 @@ test("sections a document predates are offered by Add section and join the page 
   try {
     const before = order();
     assert.equal(before.length, 18);
-    assert.equal(button("Add section").disabled, false, "two sections are new");
+    assert.equal(button("Add section").disabled, false, "three sections are new");
     assert.match(container.textContent ?? "", /17 of 18 visible/, "the testimonial starts hidden");
     await click("Select Nimbus", card("nimbus"));
     await click("Add section");
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
     assert.ok(dialog, "the picker opens");
-    assert.deepEqual([...dialog.querySelectorAll<HTMLElement>("[data-section-choice]")].map((node) => node.dataset.sectionChoice), ["testimonial", "editorial", "compare"], "hidden sections, then the new ones");
+    assert.deepEqual([...dialog.querySelectorAll<HTMLElement>("[data-section-choice]")].map((node) => node.dataset.sectionChoice), ["testimonial", "games", "editorial", "compare"], "hidden sections, then the new ones");
     const editorialChoice = dialog.querySelector('[data-section-choice="editorial"]')!;
     await until(() => thumbnail("editorial", editorialChoice)?.hasAttribute("src") === true, "the picker thumbnail");
     assert.match(thumbnail("editorial", editorialChoice)!.getAttribute("src")!, /&section=editorial$/);
@@ -192,7 +193,7 @@ test("sections a document predates are offered by Add section and join the page 
     assert.deepEqual(keys.filter((key) => key !== "editorial"), before, "the others keep their order");
     assert.equal(card("editorial").dataset.hidden, undefined, "and shown");
     await click("Add section");
-    assert.deepEqual([...document.querySelector('[role="dialog"]')!.querySelectorAll<HTMLElement>("[data-section-choice]")].map((node) => node.dataset.sectionChoice), ["testimonial", "compare"], "only the ones left");
+    assert.deepEqual([...document.querySelector('[role="dialog"]')!.querySelectorAll<HTMLElement>("[data-section-choice]")].map((node) => node.dataset.sectionChoice), ["testimonial", "games", "compare"], "only the ones left");
   } finally { await app.close(); }
 });
 

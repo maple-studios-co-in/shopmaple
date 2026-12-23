@@ -86,6 +86,18 @@ export const nimbusSlideSchema = z.object({
   heading: text(160), tagline: text(300), features: z.array(text(160)).length(4), cta: text(80),
   href: link, image, mobileImage: image.optional(), alt: optionalText(200),
 }).strict();
+/** The four places in the games section; which game stands in each is its card's own `game`. */
+export const gameCardKeys = ["game-1", "game-2", "game-3", "game-4"] as const;
+/**
+ * One game in the homepage's games section (owner, 23 Dec 2026). `game` is the last part of the game's own address on
+ * maplefurnishers.com/playground ("cake"), never a whole link: the storefront builds the address. A card switched off
+ * keeps its words and picture, so a Christmas game can rest until next year.
+ */
+export const gameCardSchema = z.object({
+  key: z.enum(gameCardKeys), enabled: z.boolean(), title: text(60), line: text(120),
+  game: z.string().min(1).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use the last part of the game's address, such as cake"),
+  image,
+}).strict();
 const side = z.object({ handle: catalogueHandleSchema, label: text(80) }).strict();
 
 /** Copy for the fixed homepage template; links, media and commerce stay outside this contract. */
@@ -130,8 +142,12 @@ export const homeDetailsSchema = z.object({
     leftImage: image, leftAlt: text(200), rightImage: image, rightAlt: text(200),
   }).strict().optional(),
   compare: z.object({ eyebrow: text(160), heading: text(160), lede: text(300), left: side, right: side }).strict().optional(),
+  games: z.object({
+    /** The small label over the heading; it may be left empty. */
+    eyebrow: optionalText(60), heading: text(120), lede: text(300), cta: text(80), cards: z.array(gameCardSchema).length(4),
+  }).strict().optional(),
 }).strict().superRefine((details, ctx) => {
-  for (const [items, path] of [[details.hero.tiles, ["hero", "tiles"]], [details.values, ["values"]]] as const)
+  for (const [items, path] of [[details.hero.tiles, ["hero", "tiles"]], [details.values, ["values"]], [details.games?.cards ?? [], ["games", "cards"]]] as const)
     if (new Set(items.map(item => item.key)).size !== items.length)
       ctx.addIssue({ code: "custom", path: [...path], message: "Homepage identities must be unique" });
 });

@@ -69,7 +69,7 @@ test("values end the page with the brand name as a watermark and an Experience M
 test("a fresh draft follows the frame's order, with the newsletter band above the cities", () => {
   assert.deepEqual(defaultStorefrontContent.homeSections.map((section) => section.key), [
     "hero", "announcement", "difference", "categories", "ticker", "offers", "nimbus", "dining-banner", "instagram", "bestsellers",
-    "seating-banner", "chairs", "promos", "editorial", "newsletter", "cities", "compare", "testimonial", "project", "values",
+    "seating-banner", "chairs", "promos", "games", "editorial", "newsletter", "cities", "compare", "testimonial", "project", "values",
   ]);
 });
 

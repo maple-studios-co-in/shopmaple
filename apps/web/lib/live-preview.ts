@@ -20,7 +20,7 @@ export function keepPreviewMode(mode: PreviewMode) {
   try { window.sessionStorage.setItem(previewModeKey, mode); } catch { /* private windows: the admin's next mode message still says */ }
 }
 /** A picture staff chose outside the Artwork placements, as the page names it: "campaign:landing-dining", "merch:offers:clearance". */
-export const pictureTargetPattern = /^(campaign|merch|nimbus-slide|hero-slide|instagram|editorial|film|page-banner)(?::[a-z0-9-]{1,80}){1,2}$/;
+export const pictureTargetPattern = /^(campaign|merch|nimbus-slide|hero-slide|instagram|editorial|games|film|page-banner)(?::[a-z0-9-]{1,80}){1,2}$/;
 export type PreviewDevice = "desktop" | "tablet" | "phone";
 export type PreviewView = "draft" | "published";
 /** Frame widths in CSS pixels; desktop fills the pane. */

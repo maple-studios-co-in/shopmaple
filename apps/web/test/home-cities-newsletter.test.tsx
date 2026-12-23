@@ -165,7 +165,7 @@ test("with every city in view the arrows step aside", async () => {
 test("a fresh homepage shows the newsletter where the numbers were, right above the cities", async () => {
   const keys = defaultStorefrontContent.homeSections.map((section) => section.key);
   assert.equal(keys[keys.indexOf("cities") - 1], "newsletter");
-  assert.deepEqual(defaultStorefrontContent.homeSections.filter((section) => !section.enabled).map((section) => section.key), ["testimonial"]);
+  assert.deepEqual(defaultStorefrontContent.homeSections.filter((section) => !section.enabled).map((section) => section.key), ["games", "testimonial"]);
   const previous = globalThis.fetch;
   globalThis.fetch = (async () => Response.json({ products: [], published: true })) as typeof fetch;
   let doc: Document;

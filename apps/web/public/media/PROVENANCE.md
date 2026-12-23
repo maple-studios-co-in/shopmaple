@@ -104,3 +104,14 @@ From the owner's updated frames "Maple / Nimbus Collection / Desktop" (node 311:
 - `collection-icons/nimbus-comfort.svg`, `nimbus-airy.svg`, `nimbus-quiet.svg` and `terra-grounded.svg`, `terra-tactile.svg`, `terra-nature.svg` (112 x 112): the "How it feels" cards.
 - `collection-icons/nimbus-fabric.svg`, `nimbus-chair.svg`, `nimbus-swatch.svg` and `terra-timber.svg`, `terra-weave.svg`, `terra-stone.svg` (40 x 40): the material notes.
 - `collection-icons/promise-bespoke.svg`, `promise-craft.svg`, `promise-delivery.svg` (40 x 40): the promise strip both pages share.
+
+## Free games covers (23 December 2026)
+
+Cropped from the owner's own artwork for the free games on `maplefurnishers.com/playground` (`apps/playground/public/art` in the main site's repository) to 4:5 and saved as WebP. They are the games' covers, not product photographs; staff can replace each one in the section builder ("Free Games").
+
+| Local file | Original |
+| --- | --- |
+| `home/games-cake.webp` | `cover-cake.webp` |
+| `home/games-workshop.webp` | `ws-wide.webp` |
+| `home/games-santa.webp` | `cover-santa.webp` |
+| `home/games-space.webp` | `space-wide.webp` |

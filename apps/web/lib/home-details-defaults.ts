@@ -1,7 +1,7 @@
 import type { HomeDetails } from "@shopmaple/contracts";
 
 /** Details with the parts added after the first published documents filled in. */
-export type ResolvedHomeDetails = Omit<HomeDetails, "cities"> & Required<Pick<HomeDetails, "editorial" | "compare">> & { cities: Required<HomeDetails["cities"]> };
+export type ResolvedHomeDetails = Omit<HomeDetails, "cities"> & Required<Pick<HomeDetails, "editorial" | "compare" | "games">> & { cities: Required<HomeDetails["cities"]> };
 
 const citiesPromise = "Delivering comfort and elegance across India.";
 
@@ -71,10 +71,22 @@ export const defaultHomeDetails: HomeDetails = {
     lede: "Explore distinct silhouettes and choose the one that feels at home in your space.",
     left: { handle: "avelon-chair", label: "Avelon" }, right: { handle: "caro", label: "Caro" },
   },
+  // The free games on maplefurnishers.com/playground (owner, 23 Dec 2026). No counts, dates or prizes in the words, and
+  // the one Christmas game is a card staff can switch off or swap.
+  games: {
+    eyebrow: "Free games", heading: "Go on, play with our furniture.",
+    lede: "Short, silly games with the same furniture we sell. Free, and right in your browser.", cta: "Play the games",
+    cards: [
+      { key: "game-1", enabled: true, title: "Chair or Cake", line: "One of them is sponge. Can you tell which?", game: "cake", image: "/media/home/games-cake.webp" },
+      { key: "game-2", enabled: true, title: "The Workshop", line: "Run a workshop full of furry carpenters.", game: "workshop", image: "/media/home/games-workshop.webp" },
+      { key: "game-3", enabled: true, title: "Don’t Wake Santa", line: "Sneak the gifts past while he snores.", game: "santa", image: "/media/home/games-santa.webp" },
+      { key: "game-4", enabled: true, title: "Furnish the flat", line: "Walk round a flat and fill it with our furniture.", game: "space", image: "/media/home/games-space.webp" },
+    ],
+  },
 };
 
 export function resolveHomeDetails(value?: HomeDetails): ResolvedHomeDetails {
-  // Documents published before the editorial and compare sections carry neither: they start from the defaults. The same
+  // Documents published before the editorial, compare and games sections carry none: they start from the defaults. The same
   // goes for the promise under the cities' figure, added later still.
   const details = { ...defaultHomeDetails, ...value } as ResolvedHomeDetails;
   return structuredClone(withTerraPage({ ...details, cities: { ...details.cities, description: details.cities.description ?? citiesPromise } }));
