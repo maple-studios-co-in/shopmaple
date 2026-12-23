@@ -23,7 +23,7 @@ test("without an upload the newsletter shows its words and form but no mark; an 
       assert.ok(dom.window.document.querySelector('.home-newsletter input[type="email"]'));
     }
     const customImage = published.window.document.querySelector(".home-newsletter img")!;
-    assert.equal(published.window.getComputedStyle(customImage).filter, "", "an upload is never recoloured");
+    assert.equal(published.window.getComputedStyle(customImage).filter, "none", "an upload is never recoloured");
     assert.ok(customImage.getAttribute("src")?.includes(upload("d")));
     assert.equal(customImage.getAttribute("alt"), "Published colourful artwork");
   } finally { defaults.window.close(); unrelatedOverride.window.close(); published.window.close(); }

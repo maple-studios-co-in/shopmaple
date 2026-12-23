@@ -143,7 +143,8 @@ test("editing an existing schedule preserves seconds and milliseconds instead of
   try {
     await ui.click("Edit schedule");
     assert.equal(ui.input("Starts at (India time)").value, "2026-11-01T00:15:27.123");
-    assert.equal(ui.input("Ends at (India time)").value, "2026-11-02T23:45:09.000");
+    // Browsers leave out milliseconds that are zero; applying still saves the full original time, checked below.
+    assert.equal(ui.input("Ends at (India time)").value, "2026-11-02T23:45:09");
     await ui.click("Apply schedule to draft");
     assert.deepEqual(ui.content.campaigns[0]!.schedule, initial.campaigns[0]!.schedule);
   } finally { await ui.dispose(); }
