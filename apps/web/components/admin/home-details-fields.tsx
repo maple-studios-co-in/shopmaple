@@ -10,19 +10,19 @@ import type { StaffSession } from "./dashboard";
 import { Field } from "./field";
 import { HeroSliderFields } from "./hero-slider-fields";
 import { NimbusSlidesFields } from "./home-slide-fields";
-import { ActionButton, ContentPanel, ContentPanels, GroupedFields, RemoveButton, Subsection, TextFields, listFields, usePendingFocus } from "./kit";
+import { ActionButton, CheckField, ContentPanel, ContentPanels, GroupedFields, RemoveButton, Subsection, TextFields, listFields, usePendingFocus } from "./kit";
 import { MediaPicker } from "./media-picker";
 import { ProductSearch } from "./product-search";
 
 const tileNames = { sofas: "Sofas", chairs: "Chairs", tables: "Tables", beds: "Beds" };
 const valueNames = { "quiet-luxury": "Quiet luxury", "real-living": "Real living", "ages-beautifully": "Ages beautifully", strength: "Strength" };
-export type HomeDetailSection = "hero" | "difference" | "nimbus" | "testimonial" | "newsletter" | "values" | "cities" | "project" | "editorial" | "compare";
+export type HomeDetailSection = "hero" | "difference" | "nimbus" | "testimonial" | "newsletter" | "values" | "cities" | "project" | "editorial" | "compare" | "games";
 const detailTitles: Record<HomeDetailSection, string> = {
   hero: "Hero", difference: "The Maple Difference", nimbus: "Nimbus", testimonial: "Customer testimonial",
   newsletter: "Newsletter", values: "Values", cities: "Cities", project: "Project introduction",
-  editorial: "Pull up a chair", compare: "Find your feel",
+  editorial: "Pull up a chair", compare: "Find your feel", games: "Free games",
 };
-/** The panels on the Homepage screen. Pull up a chair and Find your feel are edited from their section's Edit button, which has the media library and catalogue search they need. */
+/** The panels on the Homepage screen. Pull up a chair, Find your feel and Free games are edited from their section's Edit button, which has the media library and catalogue search they need. */
 const panelSections: HomeDetailSection[] = ["hero", "difference", "nimbus", "testimonial", "newsletter", "values", "cities", "project"];
 
 /** Every homepage section's text, as collapsible panels. */
@@ -126,6 +126,29 @@ export function HomeDetailFields({ section, value, onChange, session, onExpired,
       </>;
     }
     case "compare": return <CompareFields value={page.compare} onChange={next => update("compare", next)} onExpired={onExpired} />;
+    case "games": {
+      const { games } = page;
+      return <>
+        <TextFields value={games} onChange={next => update("games", next)} fields={[
+          ["eyebrow", "Games small label", 60], ["heading", "Games heading", 120], ["lede", "Games line", 300, true], ["cta", "Games button", 80],
+        ]} />
+        {games.cards.map((card, index) => {
+          const name = `Game ${index + 1}`;
+          const change = (next: typeof card) => update("games", { ...games, cards: games.cards.map(item => item.key === card.key ? next : item) });
+          return <Subsection key={card.key} title={`${name}: ${card.title}`}
+            description="The page is the last part of the game's address: cake for maplefurnishers.com/playground/cake.">
+            <CheckField label={`Show game ${index + 1}`} checked={card.enabled} onChange={event => change({ ...card, enabled: event.target.checked })} />
+            <TextFields value={card} onChange={change} fields={[
+              ["title", `${name} name`, 60], ["line", `${name} line`, 120], ["game", `${name} page`, 60],
+              ...(session && onExpired ? [] : [["image", `${name} picture address`, 1000]] as const),
+            ]} />
+            {/* The picture is required, so clearing it keeps the one already chosen. */}
+            {session && onExpired && <MediaPicker label={`${name} picture`} value={card.image} onChange={url => url && change({ ...card, image: url })}
+              session={session} onExpired={onExpired} target={`games:${card.key}`} />}
+          </Subsection>;
+        })}
+      </>;
+    }
   }
 }
 

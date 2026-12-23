@@ -12,6 +12,7 @@ import { HomeScrollRail } from "@/components/home-scroll-rail";
 import { SectionReveal } from "@/components/section-reveal";
 import { HomeNimbus } from "@/components/home-nimbus";
 import { HomeCompare, HomeEditorial } from "@/components/home-editorial";
+import { HomeGames } from "@/components/home-games";
 import { HomeEffectsIsland } from "@/components/home-effects-island";
 import {
   HomeStatementBand,
@@ -242,6 +243,7 @@ export function HomePage({ content, photos }: { content: StorefrontDocument; pho
         <CampaignBanner campaign="landing-consoles" compact content={content} />
       </div>
     ),
+    games: <HomeGames content={details.games} />,
     editorial: <HomeEditorial content={details.editorial} media={content.templateMedia} />,
     compare: (
       <Suspense fallback={<section className="home-compare home-container" aria-label={details.compare.heading} aria-busy="true" data-compare-placeholder />}>

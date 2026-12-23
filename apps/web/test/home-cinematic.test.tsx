@@ -229,9 +229,9 @@ test("a drifting row draws its items twice, the second pass hidden and out of th
   assert.equal(still.querySelector("[data-marquee-toggle]"), null);
 });
 
-test("the homepage closes on the enquiry form and the wordmark: the testimonial is off but still in the builder", () => {
+test("the homepage closes on the enquiry form and the wordmark: the games and the testimonial are off but still in the builder", () => {
   const sections = defaultStorefrontContent.homeSections;
-  assert.deepEqual(sections.filter((section) => !section.enabled).map((section) => section.key), ["testimonial"]);
+  assert.deepEqual(sections.filter((section) => !section.enabled).map((section) => section.key), ["games", "testimonial"]);
   assert.deepEqual(sections.filter((section) => section.enabled).slice(-6).map((section) => section.key), ["editorial", "newsletter", "cities", "compare", "project", "values"]);
   assert.equal(defaultStorefrontContent.homeCopy.ticker, "Elegance isn’t found. At Maple, it is custom-built.");
 });

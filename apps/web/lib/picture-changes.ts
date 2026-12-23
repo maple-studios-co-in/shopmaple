@@ -95,6 +95,9 @@ export function pictureChanges(previous: StorefrontContent | null, next: Storefr
       add({ target: "editorial:left" }, [details.editorial.leftImage], [old?.editorial?.leftImage], details.editorial.leftAlt);
       add({ target: "editorial:right" }, [details.editorial.rightImage], [old?.editorial?.rightImage], details.editorial.rightAlt);
     }
+    details.games?.cards.forEach((card) => {
+      add({ target: `games:${card.key}` }, [card.image], [old?.games?.cards.find((item) => item.key === card.key)?.image]);
+    });
   }
 
   if (next.instagramPosts !== previous.instagramPosts) {

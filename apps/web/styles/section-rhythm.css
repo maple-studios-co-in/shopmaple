@@ -19,6 +19,7 @@
 [data-home-section="offers"] > .home-container,
 [data-home-section="instagram"] > .home-social,
 [data-home-section="chairs"] > .home-products,
+[data-home-section="games"] > .home-games,
 [data-home-section="editorial"] > .home-editorial,
 [data-home-section="compare"] > .home-compare {
   margin-block: 0;

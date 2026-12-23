@@ -234,6 +234,33 @@ test("Pull Up A Chair opens its words, link, photos and descriptions, and saving
   } finally { await app.close(); }
 });
 
+test("Free Games opens its words and each game's own switch, words, page and picture, and saving keeps them valid", async () => {
+  const app = await setup();
+  try {
+    await click("Edit Free Games", card("games"));
+    assert.equal(inspector()?.getAttribute("data-section-inspector"), "games");
+    assert.equal(field("Games heading", inspector()!).value, "Go on, play with our furniture.");
+    assert.equal(field("Games button", inspector()!).value, "Play the games");
+    assert.equal(field("Game 3 name", inspector()!).value, "Don’t Wake Santa");
+    assert.equal(field("Game 3 page", inspector()!).value, "santa");
+    for (const n of [1, 2, 3, 4]) assert.ok(inspector()!.querySelector(`[role="group"] [alt="Game ${n} picture preview"]`), `game ${n}'s picture is chosen from the media library`);
+    await type("Games heading", "Fancy a quick game?", inspector()!);
+    await type("Games small label", "", inspector()!);
+    await type("Game 4 line", "Mind the lamp.", inspector()!);
+    const santa = field("Show game 3", inspector()!);
+    assert.equal(santa.checked, true);
+    await act(async () => santa.click());
+    await click("Save draft");
+    await until(() => app.puts.length === 1, "the save");
+    const saved = app.puts[0].content.homeDetails.games;
+    assert.equal(saved.heading, "Fancy a quick game?");
+    assert.equal(saved.eyebrow, "");
+    assert.deepEqual(saved.cards.map((item: { enabled: boolean }) => item.enabled), [true, true, false, true]);
+    assert.equal(saved.cards[3].line, "Mind the lamp.");
+    assert.equal(storefrontContentSchema.safeParse(app.puts[0].content).success, true);
+  } finally { await app.close(); }
+});
+
 test("Find Your Feel edits its header and labels, and swaps either product through the catalogue search", async () => {
   const app = await setup();
   try {

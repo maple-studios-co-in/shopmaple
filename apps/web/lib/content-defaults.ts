@@ -10,15 +10,16 @@ import type { StorefrontContent } from "@shopmaple/contracts";
 /** The "Maple / Impact Layout" frame's order. Its design has no newsletter band; it stays last, and staff can hide it in the section builder. */
 const homeSectionOrder: StorefrontContent["homeSections"][number]["key"][] = [
   "hero", "announcement", "difference", "categories", "ticker", "offers", "nimbus", "dining-banner", "instagram", "bestsellers",
-  "seating-banner", "chairs", "promos", "editorial", "newsletter", "cities", "compare", "testimonial", "project", "values",
+  "seating-banner", "chairs", "promos", "games", "editorial", "newsletter", "cities", "compare", "testimonial", "project", "values",
 ];
 
 /**
  * The owner took the testimonial and the newsletter off the homepage on 2 November 2026, and put the enquiry form
  * ("Have a space in mind?") back on 4 November, just above the Maple Furnishers wordmark and its values. The two
- * stay in the section builder, switched off, for staff to turn back on.
+ * stay in the section builder, switched off, for staff to turn back on. The free games (owner, 23 Dec 2026) start
+ * switched off too, until the owner shows them.
  */
-const hiddenHomeSections = new Set<string>(["testimonial"]);
+const hiddenHomeSections = new Set<string>(["testimonial", "games"]);
 
 // These placements originally scrolled to the product grid on their own collection page.
 const collectionCampaignDestinations: Partial<

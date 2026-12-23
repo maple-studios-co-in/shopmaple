@@ -28,6 +28,7 @@ export const homeSectionKeys = [
   "seating-banner",
   "chairs",
   "promos",
+  "games",
   "editorial",
   "compare",
   "testimonial",
@@ -365,7 +366,7 @@ export const storefrontContentSchema = z
           .strict(),
       )
       .min(1)
-      .max(20),
+      .max(homeSectionKeys.length),
     homeCopy: z
       .object({
         categoryHeading: text(160),

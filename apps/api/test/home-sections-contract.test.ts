@@ -16,6 +16,12 @@ const compare = {
   eyebrow: "Find your feel", heading: "Two ways to unwind", lede: "Explore distinct silhouettes.",
   left: { handle: "aera-swivel-lounge-chair", label: "Aera" }, right: { handle: "caro", label: "Caro" },
 };
+const games = {
+  eyebrow: "Free games", heading: "Go on, play with our furniture.", lede: "Short, silly games.", cta: "Play the games",
+  cards: ["cake", "workshop", "santa", "space"].map((game, index) => ({
+    key: `game-${index + 1}`, enabled: true, title: `Game ${game}`, line: "Have a go.", game, image: `/media/home/games-${game}.webp`,
+  })),
+};
 const parse = (patch: Record<string, unknown>) => storefrontContentSchema.safeParse({ ...base, ...patch });
 
 test("a document published before the editorial and compare sections still parses", () => {
@@ -24,12 +30,14 @@ test("a document published before the editorial and compare sections still parse
   if (result.success) assert.deepEqual(result.data.homeSections.map((s) => s.key), legacyKeys);
 });
 
-test("editorial and compare are section keys, and a page may use all twenty", () => {
+test("editorial, compare and games are section keys, and a page may use every one", () => {
   assert.ok((homeSectionKeys as readonly string[]).includes("editorial"));
   assert.ok((homeSectionKeys as readonly string[]).includes("compare"));
-  const all = parse({ homeSections: [...legacyKeys, "editorial", "compare"].map((key) => ({ key, enabled: true })) });
-  assert.equal(all.success, true, "twenty sections fit");
-  assert.equal(parse({ homeSections: [...legacyKeys, "editorial", "compare", "hero"].map((key) => ({ key, enabled: true })) }).success, false, "a repeated section is still refused");
+  assert.ok((homeSectionKeys as readonly string[]).includes("games"));
+  assert.equal(homeSectionKeys.length, 21);
+  const all = parse({ homeSections: [...legacyKeys, "editorial", "compare", "games"].map((key) => ({ key, enabled: true })) });
+  assert.equal(all.success, true, "all twenty-one sections fit");
+  assert.equal(parse({ homeSections: [...legacyKeys, "editorial", "compare", "games", "hero"].map((key) => ({ key, enabled: true })) }).success, false, "a repeated section is still refused");
 });
 
 test("editorial and compare copy is optional and, when present, bounded and approved", () => {
@@ -48,6 +56,25 @@ test("editorial and compare copy is optional and, when present, bounded and appr
   assert.equal(bad("compare", { ...compare, left: { handle: "Not A Handle", label: "Aera" } }), false, "a handle must be a catalogue handle");
   assert.equal(bad("compare", { ...compare, right: { handle: "caro", label: "" } }), false, "a label is needed");
   assert.equal(bad("compare", { ...compare, extra: true }), false, "unknown fields are refused");
+});
+
+test("games copy is optional and, when present, bounded, with four different cards", () => {
+  const ok = (value: unknown) => parse({ homeDetails: { ...legacyDetails(), games: value } }).success;
+  const result = parse({ homeDetails: { ...legacyDetails(), games } });
+  assert.equal(result.success, true);
+  if (result.success) assert.deepEqual((result.data.homeDetails as Record<string, unknown>).games, games);
+  assert.equal(ok({ ...games, eyebrow: "" }), true, "the small label may be left empty");
+  assert.equal(ok({ ...games, heading: " " }), false, "a blank heading is refused");
+  assert.equal(ok({ ...games, lede: "x".repeat(301) }), false, "the line is bounded");
+  assert.equal(ok({ ...games, href: "https://example.com/" }), false, "the button's address is not staff text");
+  assert.equal(ok({ ...games, cards: games.cards.slice(1) }), false, "four places, each switched on or off");
+  assert.equal(ok({ ...games, cards: [games.cards[0], ...games.cards.slice(0, 3)] }), false, "a repeated place is refused");
+  const card = (patch: Record<string, unknown>) => ok({ ...games, cards: [{ ...games.cards[0], ...patch }, ...games.cards.slice(1)] });
+  assert.equal(card({ enabled: false }), true);
+  assert.equal(card({ game: "sofa-slide" }), true, "a game added later can take a place");
+  for (const game of ["", "../admin", "cake?via=me", "//example.com", "Cake", "cake/two", "-cake"]) assert.equal(card({ game }), false, `not a game's address: ${game}`);
+  assert.equal(card({ image: "https://example.com/a.webp" }), false, "an unapproved picture host is refused");
+  assert.equal(card({ title: "" }), false, "a card needs a name");
 });
 
 function legacyDetails() {

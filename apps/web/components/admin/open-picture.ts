@@ -33,6 +33,7 @@ export function pictureScreen(target: string): PictureScreen | null {
     case "hero-slide": return { section: "hero" };
     case "instagram": return { section: "instagram" };
     case "editorial": return { section: "editorial" };
+    case "games": return { section: "games" };
     case "film": return filmPosters[id] ? { tab: "Artwork", filmSlot: filmPosters[id] } : null;
     case "page-banner": return { tab: "Pages", page: id };
     default: return null;
